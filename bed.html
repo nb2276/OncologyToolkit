@@ -137,6 +137,78 @@
         </div>
       </div>
 
+      <!-- Section 1b: Time-corrected tumor BED (fold-down). Collapsed = off:
+           its inputs are left out of history and Copy Link until opened. -->
+      <details class="bed-card tc-card" id="tc-card">
+        <summary class="tc-summary">
+          <h2 class="tc-title">Time-Corrected Tumor BED</h2>
+          <span class="tc-summary-tag">Repopulation · tumor only</span>
+          <span class="tc-chevron" aria-hidden="true">&#9660;</span>
+        </summary>
+        <div class="tc-body">
+          <p class="bed-section-hint tc-hint">
+            BED<sub>T</sub> = nd(1 + d/(α/β)) − K · (T − T<sub>k</sub>) when T &gt; T<sub>k</sub>.
+            Applies to the Tumor column (α/β = <span id="tc-ab">10</span> Gy) only: the repopulation term is a tumor parameter, and late-tissue BED carries no time factor.
+          </p>
+          <div class="bed-inputs tc-inputs">
+            <div class="bed-input-group tc-preset-group">
+              <label for="tc-preset">Parameters</label>
+              <select id="tc-preset" class="preset-select tc-preset-select"></select>
+            </div>
+            <div class="bed-input-group">
+              <label for="tc-T">Overall time T (days)</label>
+              <input class="bed-num-input" type="number" id="tc-T" min="0" step="1">
+              <span class="input-range-warning" id="warn-tc-T"></span>
+            </div>
+            <div class="bed-input-group">
+              <label for="tc-tk">Kick-off T<sub>k</sub> (days)</label>
+              <input class="bed-num-input" type="number" id="tc-tk" min="0" step="1">
+              <span class="input-range-warning" id="warn-tc-tk"></span>
+            </div>
+            <div class="bed-input-group">
+              <label for="tc-k">K (Gy/day)</label>
+              <input class="bed-num-input" type="number" id="tc-k" min="0" step="0.01">
+              <span class="input-range-warning" id="warn-tc-k"></span>
+            </div>
+          </div>
+          <p class="tc-t-note" id="tc-t-note"></p>
+          <p class="tc-source" id="tc-source"></p>
+
+          <div class="tc-table-wrap" aria-live="polite">
+            <table class="tc-table">
+              <thead>
+                <tr>
+                  <th scope="col"><span class="visually-hidden">Quantity</span></th>
+                  <th scope="col">BED (Gy)</th>
+                  <th scope="col">EQD2 (Gy)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">No time factor</th>
+                  <td id="tc-bed0">—</td>
+                  <td id="tc-eqd0">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Repopulation</th>
+                  <td id="tc-bedloss">—</td>
+                  <td id="tc-eqdloss">—</td>
+                </tr>
+                <tr class="tc-row-result">
+                  <th scope="row">Time-corrected</th>
+                  <td id="tc-bed">—</td>
+                  <td id="tc-eqd">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tc-note" id="tc-note"></p>
+          <p class="tc-caveat">
+            Population-average parameters with wide uncertainty — the RCR's head &amp; neck K has a 95% CI of 0.35–1.43 Gy/day. The RCR also notes insufficient clinical data on overall time for SABR, so these parameters are not established for hypofractionated courses.
+          </p>
+        </div>
+      </details>
+
       <!-- Section 2: Alternative Fractionation -->
       <div class="bed-card">
         <h2 class="bed-card-header">Alternative Fractionation</h2>

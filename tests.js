@@ -2626,6 +2626,185 @@ assert(/class="comp-remaining-eq"[^>]*id="rem-eq"|id="rem-eq"[^>]*class="comp-re
   'composite.html: #rem-eq still carries .comp-remaining-eq (CSS hook for .eq-alt)');
 
 // ============================================================
+// TESTS: time-corrected tumor BED (math.js + bed.js presets)
+// ============================================================
+
+section('=== math.js: repopulationBED / calcBEDTime / calcEQD2Time ===');
+
+var repopulationBED = sandbox.repopulationBED;
+var calcBEDTime = sandbox.calcBEDTime;
+var calcEQD2Time = sandbox.calcEQD2Time;
+var overallTimeDays = sandbox.overallTimeDays;
+
+// RCR 2019 worked examples (Equations page, and 2008 3rd ed. Example 6), all
+// using K = 0.9 Gy/day and Tdelay = 28 d:
+//   70 Gy/35 fx in 46 d: 70 × (1 + 2/10) − (46 − 28) × 0.9 = 84 − 16.2 = 67.8 Gy10
+//   54 Gy/20 fx in 27 d (Wednesday start): 27 < 28, nothing lost → 68.58 (printed 68.6)
+//   54 Gy/20 fx extended to 38 d: 68.58 − (38 − 28) × 0.9 = 59.58 (printed 59.6)
+assertClose(repopulationBED(46, 28, 0.9), 16.2, 1e-9, 'repop: 46 d, Tk 28, K 0.9 → 16.2 Gy');
+assertClose(calcBEDTime(70, 35, 10, 46, 28, 0.9), 67.8, 1e-9, 'RCR worked example: 70 Gy/35 fx/46 d → 67.8 Gy10');
+assertEqual(fmt(calcBEDTime(70, 35, 10, 46, 28, 0.9), 1), '67.8', 'RCR worked example prints 67.8 at 1 dp');
+assertEqual(fmt(calcBEDTime(54, 20, 10, 27, 28, 0.9), 1), '68.6', 'RCR Example 6: 54 Gy/20 fx/27 d → 68.6 Gy10 (T < Tk)');
+assertEqual(fmt(calcBEDTime(54, 20, 10, 38, 28, 0.9), 1), '59.6', 'RCR Example 6: extended to 38 d → 59.6 Gy10');
+
+// No loss before or at Tk — the subtraction never adds dose back
+assertEqual(repopulationBED(25, 28, 0.9), 0, 'repop: T < Tk → 0');
+assertEqual(repopulationBED(28, 28, 0.9), 0, 'repop: T = Tk → 0');
+assertEqual(repopulationBED(0, 0, 0.9), 0, 'repop: T = Tk = 0 → 0');
+assertClose(repopulationBED(39, 21, 0.66), 18 * 0.66, 1e-12, 'repop: 18 d past Tk × 0.66');
+
+// Refusals: negative, non-number, blank DOM value, non-finite
+assertEqual(repopulationBED(-1, 28, 0.9), null, 'repop: negative T refused');
+assertEqual(repopulationBED(46, -1, 0.9), null, 'repop: negative Tk refused');
+assertEqual(repopulationBED(46, 28, -0.9), null, 'repop: negative K refused');
+assertEqual(repopulationBED('46', 28, 0.9), null, 'repop: numeric string T refused (no coercion)');
+assertEqual(repopulationBED(46, 28, ''), null, 'repop: blank K refused');
+assertEqual(repopulationBED(NaN, 28, 0.9), null, 'repop: NaN T refused');
+assertEqual(repopulationBED(Infinity, 28, 0.9), null, 'repop: Infinity T refused');
+assertEqual(calcBEDTime(70, 35, 10, 46, 28, -1), null, 'calcBEDTime: propagates refusal');
+assertEqual(calcEQD2Time(70, 35, 10, 46, 28, -1), null, 'calcEQD2Time: propagates refusal');
+
+// EQD2 of the corrected BED: 70 − 16.2 × 10/12 = 70 − 13.5 = 56.5
+assertClose(calcEQD2Time(70, 35, 10, 46, 28, 0.9), 56.5, 1e-9, 'calcEQD2Time: 70 Gy/35 fx/46 d → 56.5 Gy');
+// Linear in BED: agrees with converting the corrected BED (algebraically)
+assertClose(calcEQD2Time(55, 20, 10, 32, 21, 0.66), bedToEQD2(calcBEDTime(55, 20, 10, 32, 21, 0.66), 10), 1e-9,
+  'calcEQD2Time agrees with bedToEQD2(calcBEDTime) to 1e-9');
+
+// With nothing lost, both are BIT-identical to the main table's values, so the
+// card can never print a different "no time factor" number than the table —
+// including at the 19 Gy/2 fx α/β 3 tie where bedToEQD2(calcBED) prints 47
+// and calcEQD2 prints 48.
+var tcBitOk = true, tcBitFail = '';
+[[19, 2, 3], [70, 35, 10], [55, 20, 10], [36.25, 5, 1.5], [30, 10, 10], [8, 1, 10]].forEach(function (r) {
+  var D = r[0], n = r[1], ab = r[2];
+  if (calcBEDTime(D, n, ab, 0, 28, 0.9) !== calcBED(D, n, ab)) { tcBitOk = false; tcBitFail = 'BED ' + r; }
+  if (calcEQD2Time(D, n, ab, 0, 28, 0.9) !== calcEQD2(D, n, ab)) { tcBitOk = false; tcBitFail = 'EQD2 ' + r; }
+});
+assert(tcBitOk, 'T ≤ Tk: calcBEDTime/calcEQD2Time bit-identical to calcBED/calcEQD2 ' + tcBitFail);
+assertEqual(fmt(calcEQD2Time(19, 2, 3, 0, 28, 0.9), 0), fmt(calcEQD2(19, 2, 3), 0),
+  'T ≤ Tk at the 19 Gy/2 fx α/β 3 tie prints the same EQD2 as the main table');
+
+section('=== math.js: overallTimeDays ===');
+
+// Days from first to last fraction, 5/week from a Monday
+assertEqual(overallTimeDays(35), 46, '35 fx → 46 d (RCR reference schedule)');
+assertEqual(overallTimeDays(20), 25, '20 fx → 25 d (RCR: "25 days if it had began on a Monday")');
+assertEqual(overallTimeDays(1), 0, '1 fx → 0 d');
+assertEqual(overallTimeDays(5), 4, '5 fx → 4 d (Mon–Fri)');
+assertEqual(overallTimeDays(6), 7, '6 fx → 7 d (crosses one weekend)');
+assertEqual(overallTimeDays(30), 39, '30 fx → 39 d');
+assertEqual(overallTimeDays(0), null, '0 fx refused');
+assertEqual(overallTimeDays(2.5), null, 'non-integer fx refused');
+assertEqual(overallTimeDays('35'), null, 'string fx refused (no coercion)');
+assertEqual(overallTimeDays(NaN), null, 'NaN fx refused');
+
+section('=== bed.js: time-correction presets ===');
+
+// bed.js in its own context: its top-level `var update` etc. must not collide
+// with rert.js / psa.js names in the shared sandbox.
+var bedBox = {
+  console: console, Math: Math, Date: Date, Array: Array, Object: Object, String: String, Number: Number,
+  parseFloat: parseFloat, parseInt: parseInt, isNaN: isNaN, isFinite: isFinite,
+  NaN: NaN, Infinity: Infinity, undefined: undefined, JSON: JSON, setTimeout: setTimeout,
+  URLSearchParams: URLSearchParams, document: sandbox.document, window: sandbox.window,
+  navigator: sandbox.navigator,
+  localStorage: (function () {
+    var store = {};
+    return {
+      getItem: function (k) { return store.hasOwnProperty(k) ? store[k] : null; },
+      setItem: function (k, v) { store[k] = String(v); },
+      removeItem: function (k) { delete store[k]; }
+    };
+  })()
+};
+vm.createContext(bedBox);
+['clipboard.js', 'url-state.js', 'history.js', 'math.js', 'validate.js', 'bed.js'].forEach(function (f) {
+  vm.runInContext(loadFile(f), bedBox);
+});
+
+var TC_PRESETS = bedBox.TC_PRESETS;
+var tcPresetK = bedBox.tcPresetK;
+var matchTcPreset = bedBox.matchTcPreset;
+
+// Hand copy of the sources, independent of bed.js:
+//   RCR 2019 §5.4 / Dale 2002: K 0.9 Gy/day, delay 28 d           PMID 12555877
+//   Fowler 2010 BJR: Tk 21 d, Tp 3 d, α 0.35 /Gy (lung or H&N)    PMID 20603408
+//   Huang 2012 IJROBP: Tk 19 d, α 0.16 /Gy, Td 4.5 d (cervix)     PMID 22386374
+// K = ln2/(α·Tp): 0.693147/1.05 = 0.66014 → 0.66; 0.693147/0.72 = 0.96270 → 0.96
+var TC_EXPECTED = {
+  'hn-rcr':       { tk: 28, k: 0.9,  pmid: '12555877' },
+  'fowler':       { tk: 21, k: 0.66, alpha: 0.35, tp: 3,   pmid: '20603408' },
+  'cervix-huang': { tk: 19, k: 0.96, alpha: 0.16, tp: 4.5, pmid: '22386374' }
+};
+
+assertEqual(TC_PRESETS.length, Object.keys(TC_EXPECTED).length, 'presets: count matches the hand copy');
+TC_PRESETS.forEach(function (p) {
+  var e = TC_EXPECTED[p.id];
+  assert(!!e, 'preset ' + p.id + ' is in the hand copy');
+  if (!e) return;
+  assertEqual(p.tk, e.tk, 'preset ' + p.id + ': Tk');
+  assertEqual(tcPresetK(p), e.k, 'preset ' + p.id + ': K');
+  if (e.alpha !== undefined) {
+    assertEqual(p.alpha, e.alpha, 'preset ' + p.id + ': α');
+    assertEqual(p.tp, e.tp, 'preset ' + p.id + ': Tp/Td');
+    assertClose(Math.LN2 / (e.alpha * e.tp), e.k, 0.005, 'preset ' + p.id + ': K is ln2/(α·Tp) to 2 dp');
+  }
+  assert(p.links.some(function (l) { return l.href.indexOf('pubmed.ncbi.nlm.nih.gov/' + e.pmid + '/') !== -1; }),
+    'preset ' + p.id + ': links PubMed ' + e.pmid);
+  assert(p.source && p.source.length > 20, 'preset ' + p.id + ': carries a source citation');
+});
+
+// Matching round-trips each preset, and is not vacuous
+TC_PRESETS.forEach(function (p) {
+  assertEqual(matchTcPreset(p.tk, tcPresetK(p)), p, 'matchTcPreset recovers ' + p.id);
+});
+assertEqual(matchTcPreset(21, 0.9), null, 'matchTcPreset: Tk of one preset + K of another → custom');
+assertEqual(matchTcPreset(28, 0.91), null, 'matchTcPreset: near-miss K → custom');
+// Distinct (Tk, K) pairs, or a restored link could not tell presets apart
+var tcPairs = {};
+TC_PRESETS.forEach(function (p) { tcPairs[p.tk + '|' + tcPresetK(p)] = true; });
+assertEqual(Object.keys(tcPairs).length, TC_PRESETS.length, 'presets: (Tk, K) pairs are distinct');
+
+// Closed card → time-correction ids are not in history / Copy Link
+assertEqual(bedBox.activeIds.join(','), bedBox.BED_INPUT_IDS.join(','),
+  'collapsed card: activeIds is exactly the BED inputs');
+bedBox.TC_INPUT_IDS.forEach(function (id) {
+  assert(!!bedBox.BED_RANGES[id], 'BED_RANGES guards ' + id);
+});
+
+section('=== history.js: bedSummary with time correction ===');
+
+assertEqual(bedSummary({ 'bd-dose': '70', 'bd-fx': '35', 'ab1': '10', 'tc-T': '46', 'tc-tk': '28', 'tc-k': '0.9' }),
+  '70 Gy / 35 fx · 2 Gy/fx · α/β 10 · T 46 d', 'bedSummary names T for a time-corrected entry');
+assertEqual(bedSummary({ 'bd-dose': '70', 'bd-fx': '35', 'ab1': '10' }),
+  '70 Gy / 35 fx · 2 Gy/fx · α/β 10', 'bedSummary unchanged without time correction');
+
+section('=== bed.html: time-correction wiring ===');
+
+var bedHtmlSrc = loadFile('bed.html');
+var bedJsSrc = loadFile('bed.js');
+var bedHtmlIds = {};
+bedHtmlSrc.replace(/\bid="([^"]+)"/g, function (m, id) { bedHtmlIds[id] = true; return m; });
+var bedJsIds = {};
+bedJsSrc.replace(/getElementById\('([^']+)'\)/g, function (m, id) { bedJsIds[id] = true; return m; });
+var bedJsIdList = Object.keys(bedJsIds);
+assert(bedJsIdList.length > 15, 'bed id wiring: scanner found getElementById literals (got ' + bedJsIdList.length + ')');
+bedJsIdList.forEach(function (id) {
+  // Literals only; 'tc-use-est' is created by bed.js itself inside the note
+  if (id === 'tc-use-est') return;
+  assert(bedHtmlIds[id], 'bed.html has #' + id + ' (read by bed.js)');
+});
+assertEqual(bedHtmlIds['no-such-id-should-exist'], undefined, 'bed id wiring: bogus id reported absent');
+bedBox.TC_INPUT_IDS.forEach(function (id) {
+  assert(bedHtmlIds[id], 'bed.html has input #' + id);
+  assert(bedHtmlIds['warn-' + id], 'bed.html has #warn-' + id);
+});
+assert(/<details[^>]*id="tc-card"/.test(bedHtmlSrc), 'bed.html: #tc-card is a <details> (fold-down)');
+assert(!/<details[^>]*id="tc-card"[^>]*\bopen\b/.test(bedHtmlSrc), 'bed.html: #tc-card starts collapsed');
+assert(bedHtmlSrc.indexOf('id="tc-card"') < bedHtmlSrc.indexOf('Alternative Fractionation</h2>'),
+  'bed.html: time-correction card sits above Alternative Fractionation');
+
+// ============================================================
 // Summary
 // ============================================================
 

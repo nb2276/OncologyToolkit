@@ -162,6 +162,9 @@ function bedSummary(p) {
   var dn = parseFloat(dose), fn = parseFloat(fx);
   if (!isNaN(dn) && !isNaN(fn) && fn > 0) s += ' · ' + trimNum(dn / fn) + ' Gy/fx';
   if (p['ab1']) s += ' · α/β ' + p['ab1'];
+  // Time-corrected entries name their overall time so they are distinguishable
+  // from the same regimen without the correction.
+  if (p['tc-T'] !== undefined && p['tc-T'] !== '') s += ' · T ' + p['tc-T'] + ' d';
   return s;
 }
 

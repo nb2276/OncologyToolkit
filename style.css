@@ -1412,6 +1412,156 @@ nav.nav-open .nav-toggle span:nth-child(3) {
   line-height: 1.6;
 }
 
+/* --- Time-corrected tumor BED (fold-down card on bed.html) ---------------
+   A <details> wearing .bed-card chrome, same summary pattern as the ReRT OAR
+   picker and the history section. Collapsed means off: bed.js leaves its
+   inputs out of history and Copy Link. Notes and citations use
+   --text-secondary, not tertiary/muted — they qualify a number, so they are
+   content and must clear 4.5:1 (see .bed-section-hint above). */
+/* Doubled class: the ≤700 px tier re-pads every .bed-card later in the file,
+   which would inset the summary row a second time. */
+.bed-card.tc-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.tc-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 26px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color var(--transition-fast);
+}
+
+.tc-summary:hover { background-color: rgba(255, 255, 255, 0.02); }
+.tc-summary::-webkit-details-marker { display: none; }
+.tc-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.tc-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: var(--font-display);
+  margin: 0;
+}
+
+.tc-summary-tag {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-left: auto;
+}
+
+.tc-chevron {
+  font-size: 11px;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+details[open].tc-card .tc-chevron { transform: rotate(180deg); }
+
+.tc-body {
+  padding: 16px 26px 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* The shared hint pulls itself up under a card header; here there is none. */
+.tc-hint { margin-top: 0; }
+
+.tc-inputs { align-items: flex-start; margin-bottom: 8px; }
+/* A <sub> in a label (T<sub>k</sub>) would otherwise grow that label's line box
+   and drop its input 3 px below its neighbours. */
+.tc-inputs label sub { line-height: 0; }
+
+/* Preset on its own row, so T / Tk / K sit together beneath it instead of K
+   wrapping alone under a wide select. */
+.tc-preset-group { flex-basis: 100%; max-width: 100%; }
+.tc-preset-select { min-height: 37px; max-width: 100%; align-self: flex-start; }
+
+.tc-t-note,
+.tc-source,
+.tc-note,
+.tc-caveat {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+
+.tc-source a { color: var(--accent); }
+
+.tc-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 4px;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tc-link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tc-table-wrap { margin: 6px 0 10px; }
+
+.tc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-table th,
+.tc-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: right;
+}
+
+.tc-table thead th {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tc-table tbody th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.tc-table td { color: var(--text-primary); }
+
+/* The answer row: same display treatment as the main table's results. */
+.tc-row-result th { color: var(--text-primary); border-bottom: none; }
+.tc-row-result td {
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  border-bottom: none;
+}
+
+.tc-caveat { margin-bottom: 0; }
+
+@media (max-width: 900px) {
+  .tc-summary { padding: 14px 16px; flex-wrap: wrap; }
+  .tc-body { padding: 14px 16px 16px; }
+  .tc-preset-group,
+  .tc-preset-select { width: 100%; }
+  .tc-table th,
+  .tc-table td { padding: 7px 6px; }
+}
+
 /* -----------------------------------------------------------------------
    Composite Dose page
 ----------------------------------------------------------------------- */
