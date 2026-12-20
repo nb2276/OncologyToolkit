@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>BED Calculator – Oncology Toolkit</title>
+    <meta name="description" content="BED and EQD2 calculator for radiation oncology. Enter dose, fractions and α/β to get BED, EQD2 and isoeffective doses in 1, 3, 5, 10 or any fractions.">
+    <link rel="canonical" href="https://oncologytoolkit.com/bed.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Oncology Toolkit">
+    <meta property="og:title" content="BED Calculator – Oncology Toolkit">
+    <meta property="og:description" content="BED and EQD2 calculator for radiation oncology. Enter dose, fractions and α/β to get BED, EQD2 and isoeffective doses in 1, 3, 5, 10 or any fractions.">
+    <meta property="og:url" content="https://oncologytoolkit.com/bed.html">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -204,6 +211,24 @@
           </table>
         </div>
       </div>
+
+      <!-- About this tool: static, crawlable method notes. Every formula here
+           is the one in math.js (calcBED, calcEQD2, isoeffDose); change both
+           together. -->
+      <details class="bed-card history-section tool-about">
+        <summary class="history-summary">About this tool</summary>
+        <div class="tool-about-body">
+          <p>Computes the biologically effective dose (BED) and the equivalent dose in 2&nbsp;Gy fractions (EQD2) of a prescription at three &alpha;/&beta; values, and the total dose that gives the same BED in 1, 3, 5, 10 or any other number of fractions. The &alpha;/&beta; values default to 10&nbsp;Gy (tumor), 3&nbsp;Gy (late-responding tissue) and 2&nbsp;Gy (prostate / spine), and each can be changed.</p>
+          <p><strong>Formulas</strong> (D = total dose, n = number of fractions, d = D / n):</p>
+          <ul>
+            <li><code>BED = D &times; (1 + d / (&alpha;/&beta;))</code></li>
+            <li><code>EQD2 = D &times; (d + &alpha;/&beta;) / (2 + &alpha;/&beta;)</code></li>
+            <li>Isoeffective dose in N fractions: the page solves <code>BED = N &times; d &times; (1 + d / (&alpha;/&beta;))</code> for the dose per fraction d and shows the total, <code>N &times; d</code>.</li>
+          </ul>
+          <p>No correction for overall treatment time is applied.</p>
+          <p><strong>Source:</strong> based on a spreadsheet by Dr. Mike Wahl.</p>
+        </div>
+      </details>
 
       </div>
 

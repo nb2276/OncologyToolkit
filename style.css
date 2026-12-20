@@ -2179,6 +2179,51 @@ details[open].rert-oar-picker .rert-picker-chevron {
   color: var(--danger);
 }
 
+/* "About this tool" — static method notes on each tool page (what it
+   computes, the formulas, the sources), in the HTML so search engines can
+   read them. Collapsed by default and reusing the history panel's chrome
+   (<details class="bed-card history-section tool-about"> + .history-summary),
+   so the page still opens straight into the form; .history-section also hides
+   it in print. Text is --text-secondary: formulas and sources are content,
+   not annotation (DESIGN.md §2). Placed outside .psa-col-right and .rert-right
+   so it takes no part in the PSA stacked `order` or the sticky ReRT column. */
+.tool-about-body {
+  border-top: 1px solid var(--border-subtle);
+  padding: 14px 22px 4px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.tool-about-body p,
+.tool-about-body ul {
+  margin: 0 0 12px;
+}
+
+.tool-about-body ul {
+  padding-left: 20px;
+}
+
+.tool-about-body li {
+  margin-bottom: 4px;
+}
+
+.tool-about-body strong,
+.tool-about-body code {
+  color: var(--text-primary);
+}
+
+/* Formulas stay in the body face: the browser's monospace default would be a
+   third typeface on the page (DESIGN.md §8). */
+.tool-about-body code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.tool-about-body a {
+  color: var(--accent);
+}
+
 /* -----------------------------------------------------------------------
    Input validation warnings
 ----------------------------------------------------------------------- */

@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>PSA Doubling Time Calculator – Oncology Toolkit</title>
+    <meta name="description" content="PSA doubling time calculator. Paste dated PSA results to get the doubling time with a 95% CI, log-scale R², PSA velocity and a projected growth chart.">
+    <link rel="canonical" href="https://oncologytoolkit.com/psa.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Oncology Toolkit">
+    <meta property="og:title" content="PSA Doubling Time Calculator – Oncology Toolkit">
+    <meta property="og:description" content="PSA doubling time calculator. Paste dated PSA results to get the doubling time with a 95% CI, log-scale R², PSA velocity and a projected growth chart.">
+    <meta property="og:url" content="https://oncologytoolkit.com/psa.html">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -154,6 +161,25 @@
         </div><!-- end .psa-col-right -->
 
       </div><!-- end .psa-layout -->
+
+      <!-- About this tool: static, crawlable method notes. Outside .psa-layout
+           on purpose: the stacked layout reorders .psa-col-right's children
+           with CSS `order`. Formulas match psa.js (fitExponential,
+           doublingTimeCI, psaVelocity); the full write-up is about.html#psa-method. -->
+      <details class="bed-card history-section tool-about">
+        <summary class="history-summary">About this tool</summary>
+        <div class="tool-about-body">
+          <p>Calculates the PSA doubling time from two or more dated PSA results, with a 95% confidence interval (from three results), the log-scale R&sup2; and the PSA velocity, and plots the fitted curve with a projection. Paste results from a lab portal or a note; the parsed-measurements table shows exactly what was read.</p>
+          <p><strong>Method</strong> (t = days since the first result):</p>
+          <ul>
+            <li>Fit: unweighted least-squares linear regression of <code>ln(PSA)</code> on time, <code>ln(PSA) = ln(A) + B &times; t</code>.</li>
+            <li><code>Doubling time = ln(2) / B</code>. A negative slope means PSA is falling, and the result is shown as a halving time.</li>
+            <li>95% confidence interval: the t-based interval for B (n&nbsp;&minus;&nbsp;2 degrees of freedom), converted through <code>ln(2) / B</code>. When the interval for B includes zero, the doubling-time interval is reported as not estimable.</li>
+            <li>PSA velocity: the slope of a separate linear regression of PSA on time, in ng/mL per year.</li>
+          </ul>
+          <p>Below-detection results (for example &lt;0.014) are listed and plotted but not fitted. Two results on the same day are averaged into one point. The tool applies no cohort-eligibility rules and cites no outside reference. The full method is on the <a href="about.html#psa-method">About page</a>.</p>
+        </div>
+      </details>
     </div>
 
     <!-- Chart.js with date-fns adapter for time scale support -->
