@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>About – Oncology Toolkit</title>
+    <meta name="description" content="About Oncology Toolkit: its radiation oncology calculators, how the PSA doubling time and its 95% confidence interval are calculated, and feedback.">
+    <link rel="canonical" href="https://oncologytoolkit.com/about.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Oncology Toolkit">
+    <meta property="og:title" content="About – Oncology Toolkit">
+    <meta property="og:description" content="About Oncology Toolkit: its radiation oncology calculators, how the PSA doubling time and its 95% confidence interval are calculated, and feedback.">
+    <meta property="og:url" content="https://oncologytoolkit.com/about.html">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -123,7 +130,8 @@
           weighted equally in log space, which is the appropriate error model for PSA,
           where variation is multiplicative (roughly proportional to the value).
           The doubling time is <code>ln(2) / B</code>. A negative slope means PSA is
-          falling, and the result is reported as a halving time.
+          falling: the page reports that PSA is decreasing, and the 95% confidence
+          interval, when it can be estimated, is shown as a halving-time interval.
         </p>
         <p>
           The reported figures around the doubling time mean:

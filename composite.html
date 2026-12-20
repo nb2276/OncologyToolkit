@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Composite Dose Calculator – Oncology Toolkit</title>
+    <meta name="description" content="Composite dose calculator for re-treatment: remaining BED and EQD2 for a previously irradiated structure, and the isoeffective dose in any fractionation.">
+    <link rel="canonical" href="https://oncologytoolkit.com/composite.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Oncology Toolkit">
+    <meta property="og:title" content="Composite Dose Calculator – Oncology Toolkit">
+    <meta property="og:description" content="Composite dose calculator for re-treatment: remaining BED and EQD2 for a previously irradiated structure, and the isoeffective dose in any fractionation.">
+    <meta property="og:url" content="https://oncologytoolkit.com/composite.html">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -176,6 +183,24 @@
 
         <div id="rem-result"></div>
       </div>
+
+      <!-- About this tool: static, crawlable method notes. Every formula here
+           is the one composite.js computes (via math.js); change both together. -->
+      <details class="bed-card history-section tool-about">
+        <summary class="history-summary">About this tool</summary>
+        <div class="tool-about-body">
+          <p>Estimates the dose a previously irradiated structure can still receive. Enter the structure&rsquo;s tolerance (dose, fractions, &alpha;/&beta;), the previous course (dose, fractions) and a time discount factor. The page returns the remaining BED and its EQD2, and the total dose and dose per fraction that deliver the remaining BED in 1, 3, 5, 10 or a chosen number of fractions. The structure&rsquo;s &alpha;/&beta; is used for every step, including the previous course.</p>
+          <p><strong>Formulas</strong> (D = total dose, n = number of fractions, d = D / n):</p>
+          <ul>
+            <li><code>BED = D &times; (1 + d / (&alpha;/&beta;))</code>, for the tolerance and for the previous course</li>
+            <li><code>Remaining BED = tolerance BED &minus; TDF &times; previous BED</code></li>
+            <li>EQD2 of the remaining BED: <code>BED &times; (&alpha;/&beta;) / (2 + &alpha;/&beta;)</code>. The tolerance and previous EQD2 are computed from dose and fractions as <code>D &times; (d + &alpha;/&beta;) / (2 + &alpha;/&beta;)</code>.</li>
+            <li>Dose in N fractions: the page solves <code>remaining BED = N &times; d &times; (1 + d / (&alpha;/&beta;))</code> for the dose per fraction d.</li>
+          </ul>
+          <p>The time discount factor (TDF, 0 to 1) multiplies the previous BED: 1 counts the previous course in full and 0 discounts it completely. The default, 1, applies no discount; the page does not choose a TDF for you. When TDF &times; previous BED meets or exceeds the tolerance BED, no remaining dose is shown.</p>
+          <p><strong>Source:</strong> based on a spreadsheet by Dr. Mike Wahl.</p>
+        </div>
+      </details>
 
       </div>
 

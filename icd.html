@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>ICD-10 Code Search – Oncology Toolkit</title>
+    <meta name="description" content="ICD-10-CM code search for oncology. Search diagnoses by keyword, filter to malignant, in situ, benign or personal-history codes, and copy with one click.">
+    <link rel="canonical" href="https://oncologytoolkit.com/icd.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Oncology Toolkit">
+    <meta property="og:title" content="ICD-10 Code Search – Oncology Toolkit">
+    <meta property="og:description" content="ICD-10-CM code search for oncology. Search diagnoses by keyword, filter to malignant, in situ, benign or personal-history codes, and copy with one click.">
+    <meta property="og:url" content="https://oncologytoolkit.com/icd.html">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -79,6 +86,15 @@
           </tr>
         </table>
       </div>
+
+      <!-- About this tool: static, crawlable notes. Matches script.js
+           (performSearch: AND-match, filter words, maxSearch). -->
+      <details class="bed-card history-section tool-about">
+        <summary class="history-summary">About this tool</summary>
+        <div class="tool-about-body">
+          <p>Searches the ICD-10-CM tabular list of diagnosis codes by code or by diagnosis text. The code list is a file on this site, and the search runs in your browser. Every word you type must appear in the code or the description. A filter adds words to your search: Malignancy adds &ldquo;malignant&rdquo;, In Situ adds &ldquo;in situ&rdquo;, Benign Neoplasm adds &ldquo;benign&rdquo; and Z Code adds &ldquo;personal history neoplasm&rdquo;; All adds nothing. Up to 100 results are shown. Click a code to copy it, or click &#10697; to copy the diagnosis text.</p>
+        </div>
+      </details>
     </div>
     <script src="clipboard.js"></script>
     <script src="script.js"></script>

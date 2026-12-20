@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Reirradiation Calculator – Oncology Toolkit</title>
+    <meta name="description" content="Reirradiation calculator: remaining OAR EQD2 after prior radiotherapy, using the University of Michigan ReRT tissue recovery factors (Paradis 2019).">
+    <link rel="canonical" href="https://oncologytoolkit.com/rert.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Oncology Toolkit">
+    <meta property="og:title" content="Reirradiation Calculator – Oncology Toolkit">
+    <meta property="og:description" content="Reirradiation calculator: remaining OAR EQD2 after prior radiotherapy, using the University of Michigan ReRT tissue recovery factors (Paradis 2019).">
+    <meta property="og:url" content="https://oncologytoolkit.com/rert.html">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -171,6 +178,26 @@
         </div><!-- end .rert-right -->
 
       </div><!-- end .rert-layout -->
+
+      <!-- About this tool: static, crawlable method notes. Formulas match
+           rert.js (updateAll, eqd2ToPhysical) and math.js; the provenance notes
+           match the comments at the top of rert.js. Change them together. -->
+      <details class="bed-card history-section tool-about">
+        <summary class="history-summary">About this tool</summary>
+        <div class="tool-about-body">
+          <p>Estimates how much dose each selected organ at risk (OAR) can still receive when an area is irradiated again. Enter the prior course&rsquo;s number of fractions and &alpha;/&beta;, the months since prior RT, and each OAR&rsquo;s prior dose in Gy (for lungs and liver, a prior volume in cc). For each OAR the page shows the remaining EQD2 and the physical dose that delivers it in 1, 3, 5 or a chosen number of fractions.</p>
+          <p><strong>Formulas</strong> (D = prior dose, n = prior fractions, d = D / n, &alpha;/&beta; = the prior plan&rsquo;s value):</p>
+          <ul>
+            <li>Prior EQD2: <code>D &times; (d + &alpha;/&beta;) / (2 + &alpha;/&beta;)</code></li>
+            <li><code>Remaining EQD2 = constraint &minus; prior EQD2 &times; (1 &minus; TRF)</code></li>
+            <li>Physical dose in N fractions: the remaining EQD2 is converted to BED, <code>EQD2 &times; (2 + &alpha;/&beta;) / (&alpha;/&beta;)</code>, and the page solves <code>BED = N &times; d &times; (1 + d / (&alpha;/&beta;))</code> for the dose per fraction d.</li>
+            <li>Lungs and liver (volume thresholds): <code>effective prior volume = prior volume &times; (1 &minus; TRF)</code> and <code>remaining volume = volume threshold &minus; effective prior volume</code>, where the threshold is the &ge; volume in the Exceptions paragraph.</li>
+          </ul>
+          <p>The tissue recovery factor (TRF) is the part of the prior dose treated as recovered. It depends on the OAR and on the months since prior RT. Serial OARs use the intervals under 3&nbsp;months, 3 to under 6&nbsp;months, 6 to under 12&nbsp;months, 12 to under 36&nbsp;months, and 36&nbsp;months or more; lungs and liver use under 3&nbsp;months, 3 to under 6&nbsp;months, 6 to under 24&nbsp;months, and 24&nbsp;months or more. Each OAR card shows its TRF for every interval and highlights the one that applies.</p>
+          <p><strong>Source:</strong> OAR dose limits and TRFs are from Appendix E2 (University of Michigan) of Paradis KC, Mayo C, Owen D, et al. The Special Medical Physics Consult Process for Reirradiation Patients. <em>Adv Radiat Oncol</em>. 2019;4(4):559-565 (<a href="https://pubmed.ncbi.nlm.nih.gov/31681862/" target="_blank" rel="noopener">PMID 31681862</a>). For serial OARs at 36 months or more the page applies E2&rsquo;s note, &ldquo;For &gt;3 years, 50% discount suggested&rdquo;.</p>
+          <p><strong>Exceptions:</strong> Cochlea is not in Appendix E2, and its source is unverified. E2 gives no numeric limit for kidneys, liver or lungs; the page shows CV23 (EQD2) &ge; 200&nbsp;cc (kidneys), V32 (EQD2) &ge; 700&nbsp;cc (liver) and V16 (EQD2) &ge; 1000&nbsp;cc (lungs) instead, with no stated source. The liver and lung values are used in the remaining-volume calculation; kidneys show only the time-discounted prior EQD2.</p>
+        </div>
+      </details>
     </div><!-- end .rert-container -->
 
     <script src="clipboard.js"></script>

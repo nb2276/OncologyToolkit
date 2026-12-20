@@ -2805,6 +2805,113 @@ assert(bedHtmlSrc.indexOf('id="tc-card"') < bedHtmlSrc.indexOf('Alternative Frac
   'bed.html: time-correction card sits above Alternative Fractionation');
 
 // ============================================================
+// TESTS: search-engine basics (head tags, sitemap, robots, About blocks)
+// ============================================================
+
+section('=== SEO: per-page head tags ===');
+
+var SITE_ORIGIN = 'https://oncologytoolkit.com/';
+// Every page served from the repo root. Read from disk, so a new page that
+// isn't added to the sitemap (or lacks a description) fails here by name.
+var SEO_PAGES = fs.readdirSync(dir).filter(function (f) { return /\.html$/.test(f); }).sort();
+assert(SEO_PAGES.length >= 8, 'SEO: found the site pages (' + SEO_PAGES.length + ')');
+
+function seoCanonicalFor(f) { return SITE_ORIGIN + (f === 'index.html' ? '' : f); }
+function seoAll(src, re) { var out = [], m; while ((m = re.exec(src)) !== null) out.push(m[1]); return out; }
+function seoDecode(s) { return s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&'); }
+
+SEO_PAGES.forEach(function (f) {
+  var src = loadFile(f);
+  var head = src.split('</head>')[0];
+  var titles = seoAll(head, /<title>([^<]*)<\/title>/g);
+  var descs  = seoAll(head, /<meta name="description" content="([^"]*)">/g);
+  var canons = seoAll(head, /<link rel="canonical" href="([^"]*)">/g);
+  var ogT = seoAll(head, /<meta property="og:title" content="([^"]*)">/g);
+  var ogD = seoAll(head, /<meta property="og:description" content="([^"]*)">/g);
+  var ogU = seoAll(head, /<meta property="og:url" content="([^"]*)">/g);
+
+  assert(/<html lang="en">/.test(src), f + ': <html lang="en">');
+  assertEqual(titles.length, 1, f + ': exactly one <title>');
+  assertEqual(descs.length, 1, f + ': exactly one meta description');
+  var d = descs.length ? seoDecode(descs[0]) : '';
+  assert(d.length >= 50 && d.length <= 155, f + ': description is 50-155 chars (got ' + d.length + ')');
+  assertEqual(canons.length, 1, f + ': exactly one canonical link');
+  assertEqual(canons[0], seoCanonicalFor(f), f + ': canonical is its own absolute URL');
+  assertEqual(ogU[0], canons[0], f + ': og:url matches canonical');
+  assertEqual(ogD[0], descs[0], f + ': og:description matches meta description');
+  assertEqual(ogT[0], titles[0], f + ': og:title matches <title>');
+});
+
+section('=== SEO: sitemap.xml + robots.txt ===');
+
+var sitemapSrc = loadFile('sitemap.xml');
+var sitemapLocs = seoAll(sitemapSrc, /<loc>([^<]*)<\/loc>/g);
+var expectedLocs = SEO_PAGES.map(seoCanonicalFor);
+assertEqual(sitemapLocs.length, expectedLocs.length, 'sitemap: one <loc> per page');
+expectedLocs.forEach(function (u) {
+  assertEqual(sitemapLocs.filter(function (l) { return l === u; }).length, 1, 'sitemap lists ' + u + ' once');
+});
+sitemapLocs.forEach(function (u) {
+  assert(expectedLocs.indexOf(u) !== -1, 'sitemap: ' + u + ' is a real page canonical');
+});
+assert(/^<\?xml version="1\.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/.test(sitemapSrc),
+  'sitemap: XML declaration + sitemaps.org urlset namespace');
+
+var robotsSrc = loadFile('robots.txt');
+assert(/^Sitemap: https:\/\/oncologytoolkit\.com\/sitemap\.xml$/m.test(robotsSrc), 'robots.txt: points at the sitemap');
+assert(/^User-agent: \*$/m.test(robotsSrc) && /^Allow: \/$/m.test(robotsSrc), 'robots.txt: allows all crawlers');
+assert(!/^Disallow:\s*\/\s*$/m.test(robotsSrc), 'robots.txt: does not disallow the whole site');
+
+section('=== SEO: "About this tool" blocks ===');
+
+function seoAboutBlock(src) {
+  var m = src.match(/<details class="bed-card history-section tool-about">([\s\S]*?)<\/details>/);
+  return m ? m[1] : '';
+}
+['bed.html', 'psa.html', 'rert.html', 'composite.html', 'constraints.html', 'icd.html'].forEach(function (f) {
+  var src = loadFile(f);
+  assertEqual((src.match(/tool-about"/g) || []).length, 1, f + ': exactly one About this tool block');
+  assert(/<summary class="history-summary">About this tool<\/summary>/.test(seoAboutBlock(src)), f + ': About block has its summary');
+});
+['index.html', 'about.html'].forEach(function (f) {
+  assertEqual(loadFile(f).indexOf('tool-about"'), -1, f + ': no About this tool block (not a tool page)');
+});
+
+// Every PMID an About block cites must be one the page's own data or code
+// already cites, with the same first author — the blocks may not introduce a
+// reference the tool does not use.
+var seoConstraints = JSON.parse(loadFile('constraints-data.json'));
+var seoRertSrc = loadFile('rert.js');
+['rert.html', 'constraints.html'].forEach(function (f) {
+  var block = seoAboutBlock(loadFile(f));
+  var pmids = seoAll(block, /PMID (\d+)/g);
+  assert(pmids.length > 0, f + ': About block cites at least one PMID');
+  pmids.forEach(function (pmid) {
+    var rows = seoConstraints.filter(function (c) { return String(c.pmid) === pmid; });
+    if (rows.length) {
+      var author = rows[0].citation.split(/[ ,]/)[0];
+      assert(block.indexOf(author) !== -1, f + ': PMID ' + pmid + ' named with its data citation author ' + author);
+      assert(block.indexOf('pubmed.ncbi.nlm.nih.gov/' + pmid + '/') !== -1, f + ': PMID ' + pmid + ' links to PubMed');
+    } else {
+      assert(seoRertSrc.indexOf('PMID ' + pmid) !== -1, f + ': PMID ' + pmid + ' is cited in rert.js');
+    }
+  });
+});
+// Paradis is the ReRT table's source in the code; the block must name it.
+assert(seoAboutBlock(loadFile('rert.html')).indexOf('Paradis KC') !== -1 && seoRertSrc.indexOf('Paradis KC') !== -1,
+  'rert.html: About block names Paradis KC, the source rert.js cites');
+
+// The constraints block names every source in the data, so a new compendium
+// added to constraints-data.json can't go unmentioned.
+var seoConsBlock = seoAboutBlock(loadFile('constraints.html'));
+var seoSources = [];
+seoConstraints.forEach(function (c) { if (seoSources.indexOf(c.source) === -1) seoSources.push(c.source); });
+seoSources.forEach(function (s) {
+  var token = s.replace(/^NRG[- ]/, '');
+  assert(seoConsBlock.indexOf(token) !== -1, 'constraints.html: About block names source ' + s + ' (as "' + token + '")');
+});
+
+// ============================================================
 // Summary
 // ============================================================
 
