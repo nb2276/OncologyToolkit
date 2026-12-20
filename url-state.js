@@ -86,3 +86,14 @@ function setupCopyLinkButton(buttonId, inputIds) {
     });
   });
 }
+
+// Point the address bar at a calculator state without telling analytics.
+// gtag.js wraps history.replaceState and reports every call as a page view with
+// the full URL, so a recalled PSA entry sent its pasted text (dates, and any
+// name in the paste) to Google. The raw method is captured in each page's head
+// before gtag.js loads (window.otRawReplaceState); the wrapped one is the
+// fallback when it is missing (tests, a page without analytics).
+function replaceUrlQuietly(url) {
+  var raw = (typeof window.otRawReplaceState === 'function') ? window.otRawReplaceState : window.history.replaceState;
+  raw.call(window.history, null, '', url);
+}

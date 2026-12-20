@@ -768,7 +768,7 @@ function restoreRertState(params) {
 // History-item click handler: restore, then point the URL at the recalled state.
 function restoreRertEntry(params) {
   restoreRertState(params);
-  window.history.replaceState(null, '', serializeRertToUrl());
+  replaceUrlQuietly(serializeRertToUrl());
 }
 
 // On page load, reconstruct state from ?params (shared link or hub recents pill).

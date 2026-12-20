@@ -33,6 +33,10 @@ The service worker uses an atomic `REQUIRED_PRECACHE` (install fails on any 404)
 
 Analytics: Google Analytics `G-PP2FRCMYS1` + Cloudflare Web Analytics beacon `9025e64d4fb24f0db5c38419fc44f7a2`.
 
+**Analytics never gets calculator inputs (2026-12-20).** Inputs live in the query string (shared links, recents, history restore), and the PSA tool puts the whole pasted text there. Two rules, both pinned in `tests.js`: (1) every page's `gtag('config', …)` passes `page_location: location.origin + location.pathname` and a query-free `page_referrer`; (2) no script calls `history.replaceState`/`pushState` directly. gtag.js wraps `history.replaceState` and reports each call as a page view with the full URL, so code uses `replaceUrlQuietly(url)` (url-state.js), which calls the raw method captured in each page's head as `window.otRawReplaceState` before gtag.js loads. Checked in headless Chromium with every GA hit intercepted: before, a recalled PSA entry's pasted text was in `dl`/`dr`; after, no hit carries it. Cloudflare's beacon sends the path only.
+
+**Search basics (2026-12-20).** Each page has a meta description (≤155 chars), a canonical URL and og tags; `robots.txt` and `sitemap.xml` (8 pages, not precached) sit at the root; each tool page has a collapsed "About this tool" block whose formulas and sources come from the code (tests check the citations and source names against the data).
+
 ## Pages
 
 | Page | Tool | Backing JS |
@@ -76,7 +80,7 @@ All pages share: nav (hamburger on mobile at ≤900 px), theme toggle, site disc
 - `composite.js` — tolerance BED − (prior BED × TDF), warns if prior > tolerance. Every BED readout (tolerance, previous, time-adjusted previous, remaining) is quoted with its EQD2 beside it at the structure α/β — one α/β governs the whole page, including the Previous Dose card, which has no α/β field of its own. Tolerance and previous EQD2 come from `calcEQD2(D, n, stAb)` **directly** (they have D and n, and must match what `bed.html` prints for the same regimen); the time-adjusted value is that × TDF; only remaining EQD2 goes through `bedToEQD2`, because a remaining BED has no fractionation. The remaining-dose table needs no EQD2 column: those rows are isoeffective by construction, so every one would print the same remaining EQD2. Validation via shared `applyRangeWarning` (`COMP_RANGES`, max fx=80). History label uses the shared `compositeSummary` from `history.js`.
 - `rert.js` — second only to `psa.js` in size. `OAR_DATA` const = 25 OARs (23 serial + 2 parallel). TRF auto-highlights based on months since prior RT. Saves/restores **full state** — plan-level inputs (`pr-fx`, `pr-ab`, `pr-mo`, `custom-fx`) plus the OAR selection (`rert-oars`) and per-OAR doses (`dose-<id>`) — to `history_rert` and to the shareable URL. Saving fires on `change` of any plan input, OAR checkbox, or dose; `restoreRertState(params)` rebuilds the page (resets OARs → sets plan inputs → re-ticks saved OARs → fills doses), guarded by `isRestoring` so the re-ticking doesn't re-save. `serializeRertToUrl` / `initRertFromUrl` / `setupRertCopyLink` replace the generic url-state helpers because the link carries OARs + doses. `RERT_RANGES` + per-OAR `OAR_DOSE_RANGE_GY` / `OAR_DOSE_RANGE_CC` drive `validateRertInputs()` (called from `updateAll`) via shared `applyRangeWarning`.
 - `constraints.js` — fetches `constraints-data.json`, AND-match search, source filter, PubMed links.
-- `tests.js` — test suite. Run with `node tests.js` (no test framework, no build — vanilla DOM-shimmed `node:vm` sandbox). Currently 1386 assertions, 0 failures — and it must pass under any `TZ` (try `TZ=UTC node tests.js`); numeric expectations are computed independently, not copied from the code's own output.
+- `tests.js` — test suite. Run with `node tests.js` (no test framework, no build — vanilla DOM-shimmed `node:vm` sandbox). Currently 1556 assertions, 0 failures — and it must pass under any `TZ` (try `TZ=UTC node tests.js`); numeric expectations are computed independently, not copied from the code's own output.
 
 ## CSS
 
@@ -94,7 +98,7 @@ When adding styles, find the right numbered section and add there — don't appe
 |------|------|--------|-----------|
 | `icd10.xml` | 9.5 MB | nested `<diag>` with `<name>` + `<desc>` | `script.js` (XHR) |
 | `imrt_codes.xml` | 67 KB | oncology subset | not currently consumed |
-| `constraints-data.json` | 33 KB | `[{organ, endpoint, constraint, dose, metric, rate, fractionation, source, citation, pmid}]` | `constraints.js` (fetch) |
+| `constraints-data.json` | 405 KB | `[{organ, endpoint, constraint, dose, metric, rate, fractionation, source, citation, pmid}]` | `constraints.js` (fetch) |
 
 ## Conventions
 

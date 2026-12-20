@@ -2912,6 +2912,36 @@ seoSources.forEach(function (s) {
 });
 
 // ============================================================
+// TESTS: analytics never receives calculator inputs (2026-12-20)
+// ============================================================
+// Inputs live in the query string. gtag.js reported the full URL on load and
+// on every history.replaceState (it wraps that method), so a recalled PSA entry
+// sent its pasted text to Google. Verified in headless Chromium with GA hits
+// intercepted: before, the pasted text was in dl/dr; after, 0 hits carry it.
+
+section('=== Analytics: no calculator inputs ===');
+(function () {
+  var pages = fs.readdirSync(__dirname).filter(function (f) { return /\.html$/.test(f); });
+  pages.forEach(function (f) {
+    var src = fs.readFileSync(path.join(__dirname, f), 'utf8');
+    if (src.indexOf('G-PP2FRCMYS1') === -1) return;
+    assert(/gtag\('config', 'G-PP2FRCMYS1', \{ page_location: location\.origin \+ location\.pathname, page_referrer: document\.referrer\.split\('\?'\)\[0\] \}\)/.test(src),
+      f + ': gtag config sends only the page path (no query) as page_location and referrer');
+    assert(src.indexOf("gtag('config', 'G-PP2FRCMYS1');") === -1, f + ': no bare gtag config left');
+    var cap = src.indexOf('window.otRawReplaceState = History.prototype.replaceState;');
+    var tag = src.indexOf('googletagmanager.com/gtag/js');
+    assert(cap !== -1, f + ': captures the raw replaceState');
+    assert(cap !== -1 && tag !== -1 && cap > tag && src.indexOf('<script async src="https://www.googletagmanager.com') < cap,
+      f + ': capture runs in the inline block (gtag.js is async, so it cannot have wrapped replaceState yet)');
+  });
+  ['bed.js', 'composite.js', 'rert.js', 'psa.js', 'history.js', 'script.js', 'constraints.js', 'url-state.js'].forEach(function (f) {
+    var src = fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/\/\/.*$/gm, '');
+    var direct = (src.match(/history\.replaceState\s*\(/g) || []).length + (src.match(/history\.pushState\s*\(/g) || []).length;
+    assert(direct === 0, f + ': no direct history.replaceState/pushState call (use replaceUrlQuietly)');
+  });
+})();
+
+// ============================================================
 // Summary
 // ============================================================
 

@@ -1901,7 +1901,7 @@ function restorePsaEntry(params) {
   var hasPy = params['projectionYears'] !== undefined && params['projectionYears'] !== '';
   if (hasPy) document.getElementById('projectionYears').value = params['projectionYears'];
   calculate(hasPy);
-  window.history.replaceState(null, '', serializeToUrl(PSA_INPUT_IDS));
+  replaceUrlQuietly(serializeToUrl(PSA_INPUT_IDS));
 }
 
 // On load, reconstruct from ?psaInput=...&projectionYears=... (shared link or

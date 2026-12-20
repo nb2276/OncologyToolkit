@@ -27,10 +27,17 @@
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PP2FRCMYS1"></script>
     <script>
+      // The raw history.replaceState, taken before gtag.js loads and wraps it:
+      // url-state.js replaceUrlQuietly() uses it, so a calculator writing its
+      // inputs into the address bar is not reported as a new page view.
+      window.otRawReplaceState = History.prototype.replaceState;
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-PP2FRCMYS1');
+      // Only the page path goes to analytics: calculator inputs live in the
+      // query string (shared links, recents, history), and the PSA tool puts
+      // the whole pasted text there, dates and any names included.
+      gtag('config', 'G-PP2FRCMYS1', { page_location: location.origin + location.pathname, page_referrer: document.referrer.split('?')[0] });
     </script>
     <script>var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);</script>
     <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9025e64d4fb24f0db5c38419fc44f7a2"}'></script><!-- End Cloudflare Web Analytics -->
@@ -102,7 +109,8 @@
           </li>
           <li>
             <strong>Dose Constraint Reference</strong> &mdash; Searchable database of
-            normal tissue dose constraints from QUANTEC and HyTEC guidelines. Filter by
+            normal tissue dose constraints from QUANTEC, HyTEC, the ASTRO DVH compendium,
+            SFRO 2025, and NRG and other trial protocols. Filter by
             organ, endpoint, fractionation scheme, or data source. Includes constraint
             values, complication rates, and literature citations.
           </li>
@@ -259,7 +267,11 @@
         <p>
           Oncology Toolkit collects no personal information, no protected health
           information (PHI), and no patient data. Calculator inputs are processed
-          entirely in your browser and are never transmitted to a server.
+          in your browser. A shared link, and a link in Recent calculations,
+          carries the inputs in its address, so opening one sends them to the web
+          host (GitHub Pages, through Cloudflare) as part of the address, as for
+          any web page. Analytics receives only the page path, never the inputs.
+          Do not paste names or record numbers into the PSA tool.
         </p>
         <p>
           The site uses two analytics services to understand aggregate traffic
@@ -274,7 +286,7 @@
           </li>
           <li>
             <strong>Cloudflare Web Analytics</strong> &mdash; cookieless; collects
-            anonymous page-load and performance metrics only.
+            anonymous page-load and performance metrics and the page path only.
           </li>
         </ul>
         <p>

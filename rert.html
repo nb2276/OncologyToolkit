@@ -27,10 +27,17 @@
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PP2FRCMYS1"></script>
     <script>
+      // The raw history.replaceState, taken before gtag.js loads and wraps it:
+      // url-state.js replaceUrlQuietly() uses it, so a calculator writing its
+      // inputs into the address bar is not reported as a new page view.
+      window.otRawReplaceState = History.prototype.replaceState;
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-PP2FRCMYS1');
+      // Only the page path goes to analytics: calculator inputs live in the
+      // query string (shared links, recents, history), and the PSA tool puts
+      // the whole pasted text there, dates and any names included.
+      gtag('config', 'G-PP2FRCMYS1', { page_location: location.origin + location.pathname, page_referrer: document.referrer.split('?')[0] });
     </script>
     <script>var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);</script>
     <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9025e64d4fb24f0db5c38419fc44f7a2"}'></script><!-- End Cloudflare Web Analytics -->

@@ -337,7 +337,7 @@ function restoreBedEntry(params) {
   if (presetEl) presetEl.value = '';
   setTcOpen(hasTc);
   update();
-  window.history.replaceState(null, '', serializeToUrl(activeIds));
+  replaceUrlQuietly(serializeToUrl(activeIds));
 }
 
 function tcTMatchesEstimate() {
@@ -405,7 +405,7 @@ if (tcCard) {
     update();
     // Keep an already-shared URL honest about whether the card is in use.
     if (window.location.search) {
-      window.history.replaceState(null, '', serializeToUrl(activeIds));
+      replaceUrlQuietly(serializeToUrl(activeIds));
     }
   });
 }

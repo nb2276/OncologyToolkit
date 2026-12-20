@@ -102,7 +102,7 @@ function renderHistory(toolName, inputIds, updateFn, summaryFn, restoreFn) {
       if (updateFn) updateFn();
       // Update URL without reload
       var url = serializeToUrl(inputIds);
-      window.history.replaceState(null, '', url);
+      replaceUrlQuietly(url);
       // Re-render history (moved to top via dedupe on next save)
     });
     list.appendChild(li);
