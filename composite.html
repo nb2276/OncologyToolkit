@@ -197,7 +197,7 @@
             <li>EQD2 of the remaining BED: <code>BED &times; (&alpha;/&beta;) / (2 + &alpha;/&beta;)</code>. The tolerance and previous EQD2 are computed from dose and fractions as <code>D &times; (d + &alpha;/&beta;) / (2 + &alpha;/&beta;)</code>.</li>
             <li>Dose in N fractions: the page solves <code>remaining BED = N &times; d &times; (1 + d / (&alpha;/&beta;))</code> for the dose per fraction d.</li>
           </ul>
-          <p>The time discount factor (TDF, 0 to 1) multiplies the previous BED: 1 counts the previous course in full and 0 discounts it completely. The default, 1, applies no discount; the page does not choose a TDF for you. When the previous BED meets or exceeds the tolerance BED, no remaining dose is shown.</p>
+          <p>The time discount factor (TDF, 0 to 1) multiplies the previous BED: 1 counts the previous course in full and 0 discounts it completely. The default, 1, applies no discount; the page does not choose a TDF for you. When TDF &times; previous BED meets or exceeds the tolerance BED, no remaining dose is shown.</p>
           <p><strong>Source:</strong> based on a spreadsheet by Dr. Mike Wahl.</p>
         </div>
       </details>
