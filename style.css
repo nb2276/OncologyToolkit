@@ -3013,6 +3013,20 @@ details[open].rert-oar-picker .rert-picker-chevron {
     color: #a11;
   }
 
+  /* Time-corrected tumor BED card: same fix (Codex 2026-12-20). */
+  .tc-table thead th,
+  .tc-table tbody th,
+  .tc-table td,
+  .tc-row-result th,
+  .tc-row-result td,
+  .tc-t-note,
+  .tc-source,
+  .tc-note,
+  .tc-caveat,
+  .tc-source a {
+    color: #222;
+  }
+
   /* Show page URL for reference */
   .page-title::after {
     content: ' — ' attr(data-url);

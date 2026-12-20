@@ -2636,7 +2636,8 @@ var calcBEDTime = sandbox.calcBEDTime;
 var calcEQD2Time = sandbox.calcEQD2Time;
 var overallTimeDays = sandbox.overallTimeDays;
 
-// RCR 2019 worked examples (Equations page, and 2008 3rd ed. Example 6), all
+// RCR worked examples: 70 Gy/35 fx from the 2019 4th ed. (Equations page); the
+// 54 Gy/20 fx cases from the 2008 3rd ed. Example 6 (not in the 2019 edition), all
 // using K = 0.9 Gy/day and Tdelay = 28 d:
 //   70 Gy/35 fx in 46 d: 70 × (1 + 2/10) − (46 − 28) × 0.9 = 84 − 16.2 = 67.8 Gy10
 //   54 Gy/20 fx in 27 d (Wednesday start): 27 < 28, nothing lost → 68.58 (printed 68.6)
@@ -2644,8 +2645,10 @@ var overallTimeDays = sandbox.overallTimeDays;
 assertClose(repopulationBED(46, 28, 0.9), 16.2, 1e-9, 'repop: 46 d, Tk 28, K 0.9 → 16.2 Gy');
 assertClose(calcBEDTime(70, 35, 10, 46, 28, 0.9), 67.8, 1e-9, 'RCR worked example: 70 Gy/35 fx/46 d → 67.8 Gy10');
 assertEqual(fmt(calcBEDTime(70, 35, 10, 46, 28, 0.9), 1), '67.8', 'RCR worked example prints 67.8 at 1 dp');
-assertEqual(fmt(calcBEDTime(54, 20, 10, 27, 28, 0.9), 1), '68.6', 'RCR Example 6: 54 Gy/20 fx/27 d → 68.6 Gy10 (T < Tk)');
-assertEqual(fmt(calcBEDTime(54, 20, 10, 38, 28, 0.9), 1), '59.6', 'RCR Example 6: extended to 38 d → 59.6 Gy10');
+assertEqual(fmt(calcBEDTime(54, 20, 10, 27, 28, 0.9), 1), '68.6', 'RCR 2008 Example 6: 54 Gy/20 fx/27 d → 68.6 Gy10 (T < Tk)');
+assertEqual(fmt(calcBEDTime(54, 20, 10, 38, 28, 0.9), 1), '59.6', 'RCR 2008 Example 6: extended to 38 d → 59.6 Gy10');
+// RCR 2019 4th ed.: 70 Gy/35 fx prolonged to 53 d: 84 − (53 − 28) × 0.9 = 61.5 Gy10.
+assertEqual(fmt(calcBEDTime(70, 35, 10, 53, 28, 0.9), 1), '61.5', 'RCR 2019 worked example: 70 Gy/35 fx/53 d → 61.5 Gy10');
 
 // No loss before or at Tk — the subtraction never adds dose back
 assertEqual(repopulationBED(25, 28, 0.9), 0, 'repop: T < Tk → 0');
@@ -2688,7 +2691,7 @@ section('=== math.js: overallTimeDays ===');
 
 // Days from first to last fraction, 5/week from a Monday
 assertEqual(overallTimeDays(35), 46, '35 fx → 46 d (RCR reference schedule)');
-assertEqual(overallTimeDays(20), 25, '20 fx → 25 d (RCR: "25 days if it had began on a Monday")');
+assertEqual(overallTimeDays(20), 25, '20 fx → 25 d (RCR 2008 3rd ed.: "25 days if it had began on a Monday")');
 assertEqual(overallTimeDays(1), 0, '1 fx → 0 d');
 assertEqual(overallTimeDays(5), 4, '5 fx → 4 d (Mon–Fri)');
 assertEqual(overallTimeDays(6), 7, '6 fx → 7 d (crosses one weekend)');
@@ -2775,7 +2778,7 @@ bedBox.TC_INPUT_IDS.forEach(function (id) {
 section('=== history.js: bedSummary with time correction ===');
 
 assertEqual(bedSummary({ 'bd-dose': '70', 'bd-fx': '35', 'ab1': '10', 'tc-T': '46', 'tc-tk': '28', 'tc-k': '0.9' }),
-  '70 Gy / 35 fx · 2 Gy/fx · α/β 10 · T 46 d', 'bedSummary names T for a time-corrected entry');
+  '70 Gy / 35 fx · 2 Gy/fx · α/β 10 · T 46 d, Tk 28, K 0.9', 'bedSummary names T, Tk and K for a time-corrected entry (same T, different Tk, must read differently)');
 assertEqual(bedSummary({ 'bd-dose': '70', 'bd-fx': '35', 'ab1': '10' }),
   '70 Gy / 35 fx · 2 Gy/fx · α/β 10', 'bedSummary unchanged without time correction');
 

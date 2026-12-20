@@ -36,6 +36,7 @@ var TC_PRESETS = [
     label: 'Head & neck SCC — RCR 2019',
     tk: 28,
     k: 0.9,
+    ab: 10,
     // RCR 2019 §5.4: "For head and neck cancers, Dale et al suggest a working
     // value for K of 0.9 Gy·day–1, in conjunction with a delay time of 28 days."
     source: 'RCR, <i>The timely delivery of radical radiotherapy</i>, 4th ed. (2019) §5.4 — working values for head &amp; neck from Dale RG et al., <i>Clin Oncol</i> 2002;14:382-93.',
@@ -50,6 +51,7 @@ var TC_PRESETS = [
     tk: 21,
     alpha: 0.35,
     tp: 3,
+    ab: 10,
     // Fowler 2010, summary box: "Tumour BED10 = nd(1+d/[α/β])−0.693(T−Tk)/0.35Tp
     // with Tk = 21–32 days and Tp = 3 days for lung or head and neck cancer.
     // α = 0.35". Tk = 21 is the value his own tables model with.
@@ -62,10 +64,12 @@ var TC_PRESETS = [
     tk: 19,
     alpha: 0.16,
     tp: 4.5,
+    tpLabel: 'T<sub>d</sub>',
+    ab: 14,
     // Huang 2012: best fit Tk = 19 d (uncertainty 11–22), with α = 0.16 Gy⁻¹,
     // α/β = 14 Gy and Td = 4.5 d adopted from the literature; 80 patients,
     // EBRT + LDR brachytherapy.
-    source: 'Huang Z et al., <i>Int J Radiat Oncol Biol Phys</i> 2012;84:478-84: T<sub>k</sub> 19 d (range 11–22) fitted from 80 patients treated with EBRT + LDR brachytherapy, assuming α 0.16 Gy⁻¹, T<sub>d</sub> 4.5 d and α/β 14 Gy. This page uses the Tumor α/β above.',
+    source: 'Huang Z et al., <i>Int J Radiat Oncol Biol Phys</i> 2012;84:478-84: T<sub>k</sub> 19 d (range 11–22) fitted from 80 patients treated with EBRT + LDR brachytherapy, assuming α 0.16 Gy⁻¹, T<sub>d</sub> 4.5 d and α/β 14 Gy. Huang reports no K rate: K here is derived by this page (α 0.14–0.18 would give 0.86–1.10 Gy/day). In Huang&rsquo;s fit T is the whole course, EBRT plus brachytherapy, so enter that T; the result still covers only the regimen entered above.',
     links: [{ text: 'PubMed', href: 'https://pubmed.ncbi.nlm.nih.gov/22386374/' }]
   }
 ];
@@ -241,8 +245,14 @@ function renderTcSource(p) {
   }
   var html = p.source;
   if (typeof p.k !== 'number') {
-    html += ' K = ln 2 / (α · T<sub>p</sub>) = 0.693 / (' + p.alpha + ' × ' + p.tp +
+    var tl = p.tpLabel || 'T<sub>p</sub>';
+    html += ' K = ln 2 / (α · ' + tl + ') = 0.693 / (' + p.alpha + ' × ' + p.tp +
       ') = ' + tcPresetK(p).toFixed(2) + ' Gy/day.';
+  }
+  // The preset was derived at its own alpha/beta; say so when the page's differs.
+  var abNow = parseFloat(document.getElementById('ab1').value);
+  if (typeof p.ab === 'number' && !isNaN(abNow) && abNow !== p.ab) {
+    html += ' <strong>These values were derived at α/β ' + p.ab + ' Gy; the Tumor α/β above is ' + abNow + ' Gy.</strong>';
   }
   html += ' ' + p.links.map(function (l) {
     return '<a href="' + l.href + '" target="_blank" rel="noopener noreferrer">' + l.text + ' &#8599;</a>';
@@ -290,7 +300,8 @@ function renderTimeCorrection(D, n, ab, valid) {
   var T = parseFloat(tcTEl.value);
   var Tk = parseFloat(tcTkEl.value);
   var K = parseFloat(tcKEl.value);
-  var ok = valid && !isNaN(T) && !isNaN(Tk) && !isNaN(K) && T >= 0 && Tk >= 0 && K >= 0;
+  // T is whole days (its field warns otherwise); a fractional T is not used.
+  var ok = valid && !isNaN(T) && !isNaN(Tk) && !isNaN(K) && T >= 0 && Tk >= 0 && K >= 0 && Math.floor(T) === T;
 
   var bed0 = valid ? calcBED(D, n, ab) : null;
   var eqd0 = valid ? calcEQD2(D, n, ab) : null;
@@ -308,7 +319,7 @@ function renderTimeCorrection(D, n, ab, valid) {
   } else if (ok && T <= Tk) {
     note = 'T (' + T + ' d) does not exceed T\u2096 (' + Tk + ' d): no repopulation is subtracted.';
   } else if (ok) {
-    note = (T - Tk) + ' days past T\u2096 \u00d7 ' + K + ' Gy/day = ' + fmt(loss) + ' Gy BED lost.';
+    note = (Math.round((T - Tk) * 100) / 100) + ' days past T\u2096 \u00d7 ' + K + ' Gy/day = ' + fmt(loss) + ' Gy BED lost.';
   }
   if (noteEl) noteEl.textContent = note;
 
@@ -332,6 +343,8 @@ function restoreBedEntry(params) {
     fillTcPreset(TC_DEFAULT_PRESET);
     tcTAuto = true;
   } else {
+    if (params['tc-tk'] === undefined || params['tc-tk'] === '') tcTkEl.value = '';
+    if (params['tc-k'] === undefined || params['tc-k'] === '') tcKEl.value = '';
     tcTAuto = params['tc-T'] === undefined || params['tc-T'] === '' || tcTMatchesEstimate();
   }
   if (presetEl) presetEl.value = '';
@@ -417,6 +430,11 @@ if (tcCard) {
   applyUrlParams(params);
   var hasTc = TC_INPUT_IDS.some(function (id) { return params[id] !== undefined; });
   if (hasTc) {
+    // A link carries only the fields that had a value. Tk and K it does not
+    // carry stay empty (the default preset would show a result the sender
+    // never saw); T follows the fraction count by design.
+    if (params['tc-tk'] === undefined) tcTkEl.value = '';
+    if (params['tc-k'] === undefined) tcKEl.value = '';
     tcTAuto = params['tc-T'] === undefined || tcTMatchesEstimate();
     setTcOpen(true);
   }

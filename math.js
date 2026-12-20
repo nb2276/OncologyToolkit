@@ -99,8 +99,9 @@ function calcEQD2Time(D, n, ab, T, Tk, K) {
 }
 
 // Elapsed days from first to last fraction for n daily fractions, 5 per week,
-// starting on a Monday: 35 fx → 46 d, 20 fx → 25 d (both RCR 2019 worked
-// examples). A mid-week start crosses one more weekend (RCR: 20 fx from a
+// starting on a Monday: 35 fx → 46 d (RCR 2019 worked example), 20 fx → 25 d
+// (RCR 2008 3rd ed. Example 6, not in the 2019 edition). A mid-week start
+// crosses one more weekend (RCR 2008: 20 fx from a
 // Wednesday is 27 d) and breaks add days, so this is only a default the user
 // overrides — it is never presented as the patient's actual overall time.
 function overallTimeDays(n) {

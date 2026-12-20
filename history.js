@@ -164,7 +164,11 @@ function bedSummary(p) {
   if (p['ab1']) s += ' · α/β ' + p['ab1'];
   // Time-corrected entries name their overall time so they are distinguishable
   // from the same regimen without the correction.
-  if (p['tc-T'] !== undefined && p['tc-T'] !== '') s += ' · T ' + p['tc-T'] + ' d';
+  if (p['tc-T'] !== undefined && p['tc-T'] !== '') {
+    s += ' · T ' + p['tc-T'] + ' d';
+    if (p['tc-tk'] !== undefined && p['tc-tk'] !== '') s += ', Tk ' + p['tc-tk'];
+    if (p['tc-k'] !== undefined && p['tc-k'] !== '') s += ', K ' + p['tc-k'];
+  }
   return s;
 }
 
